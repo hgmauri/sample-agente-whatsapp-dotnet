@@ -10,13 +10,13 @@ public interface ITranscritor
 }
 
 /// <summary>Transcrição com um deployment de speech-to-text no Microsoft Foundry.</summary>
-public sealed class TranscritorFoundry(AudioClient audio) : ITranscritor
+public sealed class TranscritorFoundry(AudioClient cliente) : ITranscritor
 {
-    public async Task<string?> TranscreverAsync(byte[] conteudo, string? mimeType, CancellationToken ct)
+    public async Task<string?> TranscreverAsync(byte[] audio, string? mimeType, CancellationToken ct)
     {
         // O WhatsApp envia áudio de voz em OGG/Opus
-        using var stream = new MemoryStream(conteudo);
-        var resultado = await audio.TranscribeAudioAsync(stream, "audio.ogg",
+        using var stream = new MemoryStream(audio);
+        var resultado = await cliente.TranscribeAudioAsync(stream, "audio.ogg",
             new AudioTranscriptionOptions { Language = "pt" }, ct);
         return resultado.Value.Text;
     }
