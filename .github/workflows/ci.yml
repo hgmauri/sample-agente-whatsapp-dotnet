@@ -1,0 +1,36 @@
+name: ci
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build-e-cenarios:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Build (com NuGet Audit)
+        run: dotnet build sample-agente-whatsapp-dotnet.slnx -c Release
+
+      - name: Pacotes vulneráveis (inclui transitivos)
+        run: dotnet list sample-agente-whatsapp-dotnet.slnx package --vulnerable --include-transitive
+
+      # Sobe o simulador da Graph API e o agente (com o modelo simulado) e roda os cenários de ponta a ponta
+      - name: Cenários de ponta a ponta
+        run: |
+          dotnet run --project src/Meta.Simulador -c Release --no-build --urls http://localhost:5501 &
+          dotnet run --project src/WhatsApp.Agente -c Release --no-build --urls http://localhost:5500 &
+          for i in $(seq 1 40); do
+            curl -sf http://localhost:5500/saude > /dev/null && curl -sf http://localhost:5501/_teste/enviadas > /dev/null && break
+            sleep 1
+          done
+          dotnet run --project src/Cenarios -c Release --no-build
