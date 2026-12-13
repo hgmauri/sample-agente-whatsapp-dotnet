@@ -1,0 +1,7 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/WhatsApp.Agente/WhatsApp.Agente.csproj" />
+    <Project Path="src/Meta.Simulador/Meta.Simulador.csproj" />
+    <Project Path="src/Cenarios/Cenarios.csproj" />
+  </Folder>
+</Solution>
